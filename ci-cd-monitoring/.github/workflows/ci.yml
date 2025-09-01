@@ -1,0 +1,34 @@
+# GitHub Actions: CI to validate Python and Terraform; annotated for reviewers.
+name: CI — Predictive Autoscaling Demo
+on: [push, pull_request]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python deps (Phase-1)
+        run: |
+          if [ -f python-demo/requirements.txt ]; then pip install -r python-demo/requirements.txt || true; fi
+
+      - name: Run Phase-1 smoke demo
+        run: python3 -c "from src import generator; print('generator ok')"
+
+      - name: Install Terraform & Validate (Phase-2)
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.7.5
+      - run: |
+          terraform -chdir=multi-service-demo/terraform init -backend=false
+          terraform -chdir=multi-service-demo/terraform validate

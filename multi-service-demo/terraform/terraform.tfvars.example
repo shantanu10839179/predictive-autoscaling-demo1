@@ -1,0 +1,7 @@
+# terraform.tfvars.example - example values to customize before apply
+region = "us-east-1"
+project = "predictive-autoscaling-demo"
+image_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/my-app:latest"
+desired_count = 2
+min_capacity = 1
+max_capacity = 10
